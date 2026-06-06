@@ -28,7 +28,10 @@ total_sum = (n - 2) * 180
 
 st.markdown(f"### {polygon_name}의 내각 합 = **{total_sum}°**")
 
-st.write("다음 슬라이더로 각도를 조절하면 마지막 각도가 자동으로 계산됩니다.")
+st.write(
+    "다음 슬라이더로 각도를 조절하면 마지막 각도가 자동 계산됩니다. "
+    "사각형과 오각형에서는 대각선을 보여줘서 삼각형으로 분해하는 모습을 확인할 수 있어요."
+)
 
 angle_values = []
 for i in range(n - 1):
@@ -77,6 +80,23 @@ with col2:
     polygon = plt.Polygon(coords, closed=True, edgecolor="#2c7fb8", facecolor="#d7ebf7", linewidth=2)
     ax.add_patch(polygon)
     ax.plot(xs + (xs[0],), ys + (ys[0],), color="#2c7fb8", linewidth=2)
+
+    diagonal_pairs = []
+    # 사용자 요청: 사각형은 V2-V4, 오각형은 V2-V4 및 V2-V5 연결
+    if n == 4:
+        diagonal_pairs = [(1, 3)]  # V2(인덱스1) - V4(인덱스3)
+    elif n == 5:
+        diagonal_pairs = [(1, 3), (1, 4)]  # V2-V4, V2-V5
+
+    for i, j in diagonal_pairs:
+        ax.plot(
+            [coords[i][0], coords[j][0]],
+            [coords[i][1], coords[j][1]],
+            color="#d62728",
+            linewidth=1.8,
+            linestyle="--",
+        )
+
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -87,7 +107,10 @@ with col2:
         ax.text(x + dx, y + dy, f"{angle}°", ha="center", va="center", fontsize=11, fontweight="bold")
         ax.text(x * 0.8, y * 0.8, f"V{i+1}", ha="center", va="center", fontsize=9, color="#444444")
 
-    ax.set_title(f"{polygon_name} 예시 모양", fontsize=14)
+    title_extra = ""
+    if diagonal_pairs:
+        title_extra = f" — 대각선으로 삼각형 {n - 2}개 분해"
+    ax.set_title(f"{polygon_name} 예시 모양{title_extra}", fontsize=14)
     st.pyplot(fig)
 
 st.markdown(
